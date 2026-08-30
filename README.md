@@ -8,6 +8,18 @@
 - A "trust but verify" pattern for AI-adjacent tooling — the calculation engine is 100% deterministic and unit-tested; the LLM (when enabled) is confined to narrating numbers it did not generate, never inventing them.
 - Structuring adoption-ramp and sensitivity analysis (conservative / expected / aggressive) as one parameterized engine function instead of three divergent spreadsheets, so scenarios stay internally consistent.
 
+## What this demo is / What this demo is not
+
+**Is:**
+- A deterministic finance calculation engine (payback, 3-year ROI, NPV, sensitivity scenarios) with an optional LLM narration layer, fully runnable locally with synthetic data.
+- A working example of a "trust but verify" pattern: the LLM only narrates numbers the engine already computed, and every formula is unit-tested.
+
+**Is not:**
+- Not a system with real authentication or authorization — this is a single-user local demo with no access control of any kind.
+- Not connected to any live integration beyond the optional Claude narration call (`src/llm.py`, gated by `MOCK_MODE`) — there is no real CRM, ERP, ticketing, or time-tracking system behind it.
+- Not hosted anywhere — there is no deployed URL; it runs locally via the Quickstart commands below.
+- Not built on real company data — all presets and figures are synthetic and fictional.
+
 ## Demo moment
 
 Pick "Customer support ticket triage" from the preset dropdown (5,000 tickets/month, 0.25 hours baseline triage time, $32/hr fully-loaded cost, 55% expected effort reduction, $60,000 one-time implementation, $3,200/month ongoing tech cost, 3-month timeline to go live) and click **Calculate business case**. The app returns:
@@ -73,6 +85,26 @@ Run the tests:
 ```bash
 pytest
 ```
+
+## Integration status
+
+| Integration | Status | Notes |
+|---|---|---|
+| LLM narration (`src/llm.py`) | `mock` by default / `real` when `MOCK_MODE=false` + a valid `ANTHROPIC_API_KEY` | Only ever narrates numbers the engine already computed; falls back to the mock template on any failure. |
+| Time-tracking / ticketing system (baseline hours & volume) | `planned` | No live path exists; all inputs are entered manually or loaded from `data/synthetic/sample_use_cases.json`. See Roadmap. |
+| Authentication / authorization | not applicable — none implemented | See "Known limitations" below. |
+
+No hosted demo for this prototype — run locally with the Quickstart commands above.
+
+## Known limitations
+
+**Prototype limitations (intentionally out of scope for a demo):**
+- No real authentication or authorization — this is a single-user local demo with no access control.
+- No database — results live only in Streamlit session state and are lost on refresh/restart.
+- No live integration to a real time-tracking, ticketing, or ERP system for baseline hours/volume; inputs are manual or from synthetic presets only.
+- No persistence, audit trail of who ran or edited a case, or multi-user support.
+
+**Defects:** none currently known. (`pytest` — 11/11 passing as of this audit; see Evaluation section.)
 
 ## Roadmap
 
