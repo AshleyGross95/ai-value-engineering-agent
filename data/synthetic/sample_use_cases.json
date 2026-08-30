@@ -1,0 +1,44 @@
+[
+  {
+    "use_case_name": "AI-assisted proposal drafting",
+    "description": "Draft first-pass responses to RFP/proposal sections from a knowledge base, for proposal writers and sales engineers to review and finalize.",
+    "roles_affected": ["Proposal writers", "Sales engineers"],
+    "baseline_hours_per_unit": 6.0,
+    "monthly_volume": 40,
+    "labor_cost_per_hour": 65.0,
+    "one_time_implementation_cost": 45000.0,
+    "ongoing_monthly_tech_cost": 1800.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.40,
+    "ramp_schedule": {"1": 0.20, "3": 0.50, "6": 0.80, "12": 0.95},
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Customer support ticket triage",
+    "description": "Automatically classify, prioritize, and route inbound support tickets before a human agent picks them up, cutting manual triage time.",
+    "roles_affected": ["Support agents", "Support team leads"],
+    "baseline_hours_per_unit": 0.25,
+    "monthly_volume": 5000,
+    "labor_cost_per_hour": 32.0,
+    "one_time_implementation_cost": 60000.0,
+    "ongoing_monthly_tech_cost": 3200.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {"1": 0.25, "3": 0.60, "6": 0.85, "12": 0.97},
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Procurement exception review",
+    "description": "Flag and pre-summarize purchase order exceptions (price variance, missing approvals, duplicate vendors) for procurement analysts to resolve.",
+    "roles_affected": ["Procurement analysts", "Category managers"],
+    "baseline_hours_per_unit": 1.5,
+    "monthly_volume": 300,
+    "labor_cost_per_hour": 48.0,
+    "one_time_implementation_cost": 35000.0,
+    "ongoing_monthly_tech_cost": 1500.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.45,
+    "ramp_schedule": {"1": 0.20, "3": 0.50, "6": 0.80, "12": 0.95},
+    "discount_rate_annual": 0.08
+  }
+]
