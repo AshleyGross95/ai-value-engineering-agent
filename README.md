@@ -1,6 +1,8 @@
 # AI Value Engineering Agent
 
-**Maturity:** Streamlit Cloud deployment pending · Synthetic data · Transparent calculations
+**Maturity:** Live public demo · Synthetic data · Transparent calculations
+
+**Live demo:** https://ai-value-engineering-agent.streamlit.app/ (verified 2026-08-30 — guided flow tested: loaded a seeded preset, submitted, confirmed real computed payback/ROI/NPV output)
 
 ## 1. The business problem
 
@@ -180,7 +182,7 @@ stage.
 
 ## 16. Screenshot
 
-Screenshot pending first Streamlit Cloud deploy.
+Deployed and verified live at the URL above. A screenshot/GIF has not been added to this repo yet — NOT VERIFIED as a committed asset; add one from the live deployment when convenient.
 
 ---
 
