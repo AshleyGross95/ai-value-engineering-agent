@@ -40,7 +40,7 @@ def generate_mock_summary(
     inputs: BusinessCaseInputs,
     expected: ScenarioSummary,
     conservative: ScenarioSummary,
-    aggressive: ScenarioSummary,
+    upside: ScenarioSummary,
 ) -> str:
     """Deterministic, template-based executive summary. Every number below
     is read directly from the engine's output — nothing here is invented."""
@@ -59,8 +59,8 @@ def generate_mock_summary(
         f"Sensitivity is bounded but directional: a conservative case (70% of expected savings, "
         f"slower adoption ramp) still returns {conservative.roi_3yr:.0%} 3-year ROI"
         + (f" with payback in {_fmt_months(conservative.payback_month)}" if conservative.payback_month else " but does not fully pay back within the 3-year horizon")
-        + f", while an aggressive case (120% of expected savings, faster ramp) reaches "
-        f"{aggressive.roi_3yr:.0%} ROI with payback in {_fmt_months(aggressive.payback_month)}. "
+        + f", while an upside case (120% of expected savings, faster ramp) reaches "
+        f"{upside.roi_3yr:.0%} ROI with payback in {_fmt_months(upside.payback_month)}. "
         f"Recommendation: treat this as a planning-level estimate to support a go/no-go decision, "
         f"with the assumptions register below reviewed by finance and the business owner before "
         f"committing budget."
@@ -71,7 +71,7 @@ def _build_live_prompt(
     inputs: BusinessCaseInputs,
     expected: ScenarioSummary,
     conservative: ScenarioSummary,
-    aggressive: ScenarioSummary,
+    upside: ScenarioSummary,
 ) -> str:
     return (
         "You are narrating a completed financial business case for an executive audience. "
@@ -93,7 +93,7 @@ def _build_live_prompt(
         f"NPV=${expected.npv:,.0f}, 3yr total savings=${expected.total_savings_3yr:,.0f}, "
         f"3yr total costs=${expected.total_costs_3yr:,.0f}\n"
         f"Conservative case: payback={conservative.payback_month}, 3yr ROI={conservative.roi_3yr:.1%}\n"
-        f"Aggressive case: payback={aggressive.payback_month}, 3yr ROI={aggressive.roi_3yr:.1%}\n"
+        f"Upside case: payback={upside.payback_month}, 3yr ROI={upside.roi_3yr:.1%}\n"
     )
 
 
@@ -101,13 +101,13 @@ def generate_executive_summary(
     inputs: BusinessCaseInputs,
     expected: ScenarioSummary,
     conservative: ScenarioSummary,
-    aggressive: ScenarioSummary,
+    upside: ScenarioSummary,
 ) -> str:
     """Public entry point used by app.py. Routes to mock or live narration
     depending on MOCK_MODE / ANTHROPIC_API_KEY, always falling back to the
     deterministic template on any failure."""
 
-    mock_summary = generate_mock_summary(inputs, expected, conservative, aggressive)
+    mock_summary = generate_mock_summary(inputs, expected, conservative, upside)
 
     if _is_mock_mode():
         return mock_summary
@@ -120,7 +120,7 @@ def generate_executive_summary(
         import anthropic  # imported lazily so mock mode never needs this dependency
 
         client = anthropic.Anthropic(api_key=api_key)
-        prompt = _build_live_prompt(inputs, expected, conservative, aggressive)
+        prompt = _build_live_prompt(inputs, expected, conservative, upside)
         message = client.messages.create(
             model="claude-sonnet-5",
             max_tokens=500,

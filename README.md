@@ -1,35 +1,78 @@
 # AI Value Engineering Agent
 
-**Turns a proposed AI use case into an auditable payback/ROI/NPV business case in minutes, with every number traceable to a formula, not a model.**
+**Maturity:** Streamlit Cloud deployment pending · Synthetic data · Transparent calculations
 
-## What this demonstrates
+## 1. The business problem
 
-- Translating a proposed AI use case into the language a CFO or business sponsor actually needs to approve budget: payback period, 3-year ROI, NPV, and sensitivity ranges.
-- A "trust but verify" pattern for AI-adjacent tooling — the calculation engine is 100% deterministic and unit-tested; the LLM (when enabled) is confined to narrating numbers it did not generate, never inventing them.
-- Structuring adoption-ramp and sensitivity analysis (conservative / expected / aggressive) as one parameterized engine function instead of three divergent spreadsheets, so scenarios stay internally consistent.
+Business sponsors proposing an AI use case rarely have a fast, consistent,
+challengeable way to answer the question a CFO will actually ask: "what's
+the payback, the ROI, and what happens if adoption is slower than hoped?"
 
-## What this demo is / What this demo is not
+## 2. What the agent does
 
-**Is:**
-- A deterministic finance calculation engine (payback, 3-year ROI, NPV, sensitivity scenarios) with an optional LLM narration layer, fully runnable locally with synthetic data.
-- A working example of a "trust but verify" pattern: the LLM only narrates numbers the engine already computed, and every formula is unit-tested.
+The user completes an AI use-case intake (baseline effort, volume, labor
+cost, implementation and ongoing tech cost, timeline, expected savings, and
+an adoption ramp). The app runs those inputs through a deterministic
+finance engine and produces an editable ROI/TCO scenario model — payback
+period, 3-year ROI, 3-year NPV, three sensitivity scenarios, a full
+assumptions register, and an executive decision brief — with every number
+traceable to a formula, not a model, and explicit guidance on where a human
+must review before the case is used to justify budget.
 
-**Is not:**
-- Not a system with real authentication or authorization — this is a single-user local demo with no access control of any kind.
-- Not connected to any live integration beyond the optional Claude narration call (`src/llm.py`, gated by `MOCK_MODE`) — there is no real CRM, ERP, ticketing, or time-tracking system behind it.
-- Not hosted anywhere — there is no deployed URL; it runs locally via the Quickstart commands below.
-- Not built on real company data — all presets and figures are synthetic and fictional.
+## 3. What this demo is
 
-## Demo moment
+- A deterministic finance calculation engine (payback, 3-year ROI, NPV,
+  three sensitivity scenarios) with an optional LLM narration layer, fully
+  runnable locally with synthetic data.
+- A working example of a "trust but verify" pattern: the LLM only narrates
+  numbers the engine already computed, and every formula is unit-tested.
+- Seeded with 24 fictional AI use cases across 8 business functions
+  (Sales, Customer Support, Procurement, HR, Finance, Marketing, Legal, IT
+  Ops) so a reviewer can see the tool behave sensibly across very different
+  cost/volume/labor profiles, not just one cherry-picked example.
 
-Pick "Customer support ticket triage" from the preset dropdown (5,000 tickets/month, 0.25 hours baseline triage time, $32/hr fully-loaded cost, 55% expected effort reduction, $60,000 one-time implementation, $3,200/month ongoing tech cost, 3-month timeline to go live) and click **Calculate business case**. The app returns:
+## 4. What this demo is not
 
-- **Payback period:** the month cumulative cash flow turns positive, computed from the adoption ramp — not a guess.
-- **3-year ROI** and **3-year NPV** (at an 8% annual discount rate) for the expected case, plus a chart overlaying conservative, expected, and aggressive scenarios.
-- A full **assumptions register** table — every input, listed for a finance reviewer to challenge.
-- A plain-text **executive summary** paragraph built from those exact numbers (template-based in mock mode; narrated by Claude in live mode, from the same figures).
+- Not a system with real authentication or authorization — this is a
+  single-user demo with no access control of any kind.
+- Not connected to any live integration beyond the optional Claude
+  narration call (`src/llm.py`, gated by `MOCK_MODE`) — there is no real
+  CRM, ERP, ticketing, or time-tracking system behind it.
+- Not built on real company data — all 24 presets and every figure are
+  synthetic and fictional; no real company, client, or person is
+  represented.
+- Not a source of financial, accounting, tax, or investment advice — outputs
+  are planning-level estimates for internal decision support only.
 
-## Architecture
+## 5. Key workflow
+
+1. Open the app and read the "Public portfolio prototype · Synthetic data"
+   banner and the 3-metric panel (seeded use cases / value scenarios /
+   automated tests).
+2. Load one of 24 sample use cases from the dropdown (labeled by business
+   function), or fill in the form manually.
+3. Adjust any input — baseline hours, volume, labor cost, implementation and
+   ongoing tech cost, timeline, expected savings %, or the adoption ramp —
+   and click "Calculate business case."
+4. Review the payback/ROI/NPV metrics, the conservative/expected/upside
+   scenario chart, the full assumptions register, and the executive summary
+   (labeled "Draft for human review").
+5. Click "Reset demo data" to discard edits and return to the selected
+   preset's original values (or blank defaults in manual entry).
+
+Full walkthrough: [`docs/workflow.md`](docs/workflow.md). Verbatim 60–90
+second script: [`docs/demo-script.md`](docs/demo-script.md).
+
+## 6. Demo metrics and how each is calculated
+
+| Metric shown in-app | Value | Exactly how it's calculated |
+|---|---|---|
+| Seeded use cases | 24 | `len()` of the JSON array in `data/synthetic/sample_use_cases.json`, computed live in `app.py::main` from `load_sample_use_cases()`. |
+| Value scenarios | 3 | `len(SCENARIO_DEFINITIONS)` in `src/engine.py` — the tuple defining conservative / expected / upside. |
+| Automated tests | 27 | Hardcoded `TEST_COUNT` constant in `app.py` (a running app can't invoke pytest on itself), verified by running `pytest -v` and counting the passed tests — see `docs/evaluation-plan.md`. Must be updated by hand if `tests/test_engine.py` changes; the code comment next to `TEST_COUNT` says so. |
+| Payback / 3-yr ROI / 3-yr NPV (per calculated case) | varies by input | `src/engine.py::compute_scenario`, exact formulas documented in that file's module docstring and proven against hand calculations in `tests/test_engine.py`. |
+
+## 7. Architecture overview
 
 ```mermaid
 flowchart TD
@@ -43,79 +86,111 @@ flowchart TD
     F --> G[Cumulative cash-flow chart<br/>3 scenarios overlaid]
     F --> H[Metrics row<br/>payback / 3yr ROI / 3yr NPV]
     F --> I[Assumptions register table]
-    F --> J[Executive summary paragraph]
+    F --> J[Executive summary - Draft for human review]
 ```
 
-See [`docs/architecture.md`](docs/architecture.md) for the component-by-component description.
+Component-by-component description: [`docs/architecture.md`](docs/architecture.md).
+Data shapes: [`docs/data-model.md`](docs/data-model.md).
 
-## Quickstart
+## 8. Integration matrix
+
+| Integration point | Status | Notes |
+|---|---|---|
+| LLM narration (`src/llm.py`, Claude `claude-sonnet-5`) | `mock` by default / `live` when `MOCK_MODE=false` + valid `ANTHROPIC_API_KEY` | The only integration with a live option. Only ever narrates numbers `src/engine.py` already computed; any failure falls back to the deterministic mock template. |
+| Time-tracking / ticketing / HRIS / ERP system (baseline hours & volume) | `planned` | No live path exists; all inputs are entered manually or loaded from `data/synthetic/sample_use_cases.json`. See `docs/production-path.md`. |
+| Authentication / authorization | `mock` — not applicable, none implemented | Single-user prototype; see `docs/limitations.md`. |
+| Persistence / database | `mock` — session-state only | Results live only in `st.session_state` for the current browser session. |
+
+## 9. Local setup
 
 ```bash
+git clone <this-repo-url>
+cd ai-value-engineering-agent
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Runs in **mock mode by default** — deterministic calculation and a template-based executive summary, zero API keys required, fully functional out of the box.
+Runs in **mock mode by default** — deterministic calculation and a
+template-based executive summary, zero API keys required, fully functional
+out of the box.
 
-## Switching to live mode
+## 10. Environment variables
 
-```bash
-cp .env.example .env
-# then edit .env:
-#   MOCK_MODE=false
-#   ANTHROPIC_API_KEY=sk-ant-...
-```
+See [`.env.example`](.env.example) (copy to `.env` to use):
 
-In live mode, `src/llm.py` calls Claude (`claude-sonnet-5`) to write a sharper version of the executive summary — but it is only ever given numbers the engine already computed and is explicitly instructed not to invent or recompute any figure. If the live call fails for any reason, the app falls back to the deterministic template automatically.
-
-## Human review, escalation & exceptions
-
-This tool produces a **planning-level draft business case**, not an approved one. The intended human-in-the-loop points are:
-
-- **Before the case is used for a funding decision**: a finance or FP&A reviewer should validate every row in the assumptions register (labor cost, volume, adoption ramp) against actual data — the engine trusts whatever the form submits.
-- **Before adopting the default adoption ramp**: the ramp curve is a reasonable default, not a forecast; the business owner should override it with ramp assumptions specific to their rollout plan.
-- **Before circulating the executive summary externally**: in live mode, a human should read the Claude-generated narrative for tone and accuracy before it leaves the tool, even though it cannot alter the underlying numbers.
-
-## Evaluation
-
-"Correct" means: the payback month is the first month cumulative cash flow is non-negative given the stated inputs; 3-year ROI and NPV match their stated formulas exactly; and the conservative/expected/aggressive scenarios are strictly ordered (conservative ROI < expected ROI < aggressive ROI) for any given input set. `tests/test_engine.py` checks all of this against hand-computed values, including a full-adoption/no-ramp case whose monthly savings and payback period are verified by exact arithmetic, and an NPV check against a manually computed discounted cash flow series.
-
-Run the tests:
-
-```bash
-pytest
-```
-
-## Integration status
-
-| Integration | Status | Notes |
+| Variable | Default | Purpose |
 |---|---|---|
-| LLM narration (`src/llm.py`) | `mock` by default / `real` when `MOCK_MODE=false` + a valid `ANTHROPIC_API_KEY` | Only ever narrates numbers the engine already computed; falls back to the mock template on any failure. |
-| Time-tracking / ticketing system (baseline hours & volume) | `planned` | No live path exists; all inputs are entered manually or loaded from `data/synthetic/sample_use_cases.json`. See Roadmap. |
-| Authentication / authorization | not applicable — none implemented | See "Known limitations" below. |
+| `MOCK_MODE` | `true` | `true`/`false`. When `true` (default), the executive summary is generated by a local deterministic template — no network call, no API key needed. |
+| `ANTHROPIC_API_KEY` | *(empty)* | Only read when `MOCK_MODE=false`. Lets `src/llm.py` call Claude to narrate the engine's numbers. Never committed — `.env` is gitignored. |
 
-No hosted demo for this prototype — run locally with the Quickstart commands above.
+## 11. Deployment instructions
 
-## Known limitations
+Target: **Streamlit Community Cloud** (share.streamlit.io).
 
-**Prototype limitations (intentionally out of scope for a demo):**
-- No real authentication or authorization — this is a single-user local demo with no access control.
-- No database — results live only in Streamlit session state and are lost on refresh/restart.
-- No live integration to a real time-tracking, ticketing, or ERP system for baseline hours/volume; inputs are manual or from synthetic presets only.
-- No persistence, audit trail of who ran or edited a case, or multi-user support.
+- Repo: this repository.
+- Branch: `main`.
+- Main file: `app.py`.
+- No secrets required for the default mock-mode deploy.
+- For live mode, add `ANTHROPIC_API_KEY` (and optionally `MOCK_MODE=false`)
+  in Streamlit Cloud's **Secrets** panel for the app — never commit it to
+  the repo.
 
-**Defects:** none currently known. (`pytest` — 11/11 passing as of this audit; see Evaluation section.)
+This pass did not perform any deployment action; see the **NOT VERIFIED**
+note below.
 
-## Roadmap
+## 12. Test and evaluation approach
 
-- **Prototype** (this repo): single-user Streamlit form, deterministic engine, template or Claude-narrated summary, synthetic presets only.
-- **Pilot**: connect to a real time-tracking or ticketing system for baseline hours/volume instead of manual entry; let a small group of business partners submit their own use cases and compare outputs against actuals after go-live.
-- **Production controls**: versioned assumption templates by use-case category, mandatory finance sign-off step before a case is marked "approved," audit log of who changed which assumption and when.
-- **Rollout & adoption measurement**: track actual adoption-ramp percentage and realized savings against the modeled ramp monthly, and feed the variance back into refining default ramp curves for future business cases.
+Full methodology: [`docs/evaluation-plan.md`](docs/evaluation-plan.md).
+
+```bash
+pytest -v
+```
+
+**27/27 tests passing** as of this release (11 pre-existing + 16 added for
+this release pass: scenario-rename regression guards, payback/NPV edge
+cases, ramp-interpolation edge cases, and seeded-data schema/build
+validation across all 24 use cases).
+
+## 13. Accessibility and privacy notes
+
+- Built entirely from native Streamlit widgets (`st.text_input`,
+  `st.number_input`, `st.selectbox`, `st.form_submit_button`, `st.button`),
+  which are keyboard-operable and screen-reader-labeled out of the box.
+- Streamlit gives limited custom control over focus order or ARIA
+  attributes beyond what its native widgets already provide — this app adds
+  no custom JavaScript or custom focus management on top of that baseline.
+- No PII is collected. The form only accepts business-case assumptions
+  (costs, hours, volumes, role names); there is no field for names, emails,
+  or any personal identifier, and no data leaves the session except the
+  optional live-mode narration prompt sent to Claude, which itself contains
+  only the same non-personal business-case figures.
+
+## 14. Known limitations
+
+See [`docs/limitations.md`](docs/limitations.md) for the full list
+(no auth, no persistence, no live source-system integration, fixed ramp
+checkpoints, best-effort live-mode fallback, and more). No defects are
+currently known — 27/27 tests passing.
+
+## 15. Production-readiness roadmap
+
+See [`docs/production-path.md`](docs/production-path.md) for the full
+prototype → pilot → production path, including exit criteria for each
+stage.
+
+## 16. Screenshot
+
+Screenshot pending first Streamlit Cloud deploy.
+
+---
 
 ## Disclaimer
 
-All data in this repository is synthetic and fictional; no real company, client, or person is represented. Outputs are planning-level estimates for internal decision support only — not financial, accounting, tax, or investment advice, and not a substitute for review by qualified finance professionals.
+All data in this repository is synthetic and fictional; no real company,
+client, or person is represented. Outputs are planning-level estimates for
+internal decision support only — not financial, accounting, tax, or
+investment advice, and not a substitute for review by qualified finance
+professionals.
 
 ## License
 

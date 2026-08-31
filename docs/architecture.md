@@ -22,11 +22,15 @@ flowchart TD
 
 ## Components
 
-- **`app.py`** — Streamlit entry point. Renders the input form (with a
-  preset dropdown backed by `data/synthetic/sample_use_cases.json`),
-  validates inputs, and renders the results: a metrics row, a
-  cumulative-cash-flow line chart with conservative/expected/aggressive
-  scenarios overlaid, the assumptions register, and the executive summary.
+- **`app.py`** — Streamlit entry point. Renders the "Public portfolio
+  prototype · Synthetic data" banner, a 3-metric panel (seeded use-case
+  count, value-scenario count, automated-test count — see `TEST_COUNT`),
+  the input form (with a preset dropdown backed by
+  `data/synthetic/sample_use_cases.json`, labeled by business function), a
+  "Reset demo data" button, validates inputs, and renders the results: a
+  metrics row, a cumulative-cash-flow line chart with
+  conservative/expected/upside scenarios overlaid, the assumptions
+  register, and the executive summary (labeled "Draft for human review").
 
 - **`src/engine.py`** — The core "brain." Pure, deterministic Python
   functions: monthly hours/dollar savings, adoption ramp interpolation,
@@ -48,7 +52,8 @@ flowchart TD
   `BusinessCaseInputs`, `MonthlyResult`, `ScenarioSummary`, `Assumption`,
   and `BusinessCaseResult`.
 
-- **`data/synthetic/sample_use_cases.json`** — Three fictional example use
-  cases (AI-assisted proposal drafting, customer support ticket triage,
-  procurement exception review) with plausible baseline numbers, loadable
-  as presets from the UI.
+- **`data/synthetic/sample_use_cases.json`** — 24 fictional example use
+  cases spanning 8 business functions (Sales, Customer Support, Procurement,
+  HR, Finance, Marketing, Legal, IT Ops — 3 each) with plausible baseline
+  numbers, loadable as presets from the UI. See `docs/data-model.md` for the
+  exact schema.

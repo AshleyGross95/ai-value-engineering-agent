@@ -7,11 +7,14 @@ so a reviewer can verify them by hand against the assertions.
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import pytest
 
 from src.engine import (
+    SCENARIO_DEFINITIONS,
     adoption_for_month,
     build_assumptions_register,
     build_business_case,
@@ -19,6 +22,48 @@ from src.engine import (
     monthly_discount_rate,
 )
 from src.models import BusinessCaseInputs
+
+SAMPLE_USE_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "data" / "synthetic" / "sample_use_cases.json"
+)
+
+REQUIRED_USE_CASE_FIELDS = {
+    "use_case_name",
+    "business_function",
+    "description",
+    "roles_affected",
+    "baseline_hours_per_unit",
+    "monthly_volume",
+    "labor_cost_per_hour",
+    "one_time_implementation_cost",
+    "ongoing_monthly_tech_cost",
+    "timeline_months_to_go_live",
+    "savings_pct_per_unit",
+    "ramp_schedule",
+    "discount_rate_annual",
+}
+
+
+def load_sample_use_cases() -> list[dict]:
+    with open(SAMPLE_USE_CASES_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def use_case_to_inputs(case: dict) -> BusinessCaseInputs:
+    return BusinessCaseInputs(
+        use_case_name=case["use_case_name"],
+        description=case["description"],
+        roles_affected=case["roles_affected"],
+        baseline_hours_per_unit=case["baseline_hours_per_unit"],
+        monthly_volume=case["monthly_volume"],
+        labor_cost_per_hour=case["labor_cost_per_hour"],
+        one_time_implementation_cost=case["one_time_implementation_cost"],
+        ongoing_monthly_tech_cost=case["ongoing_monthly_tech_cost"],
+        timeline_months_to_go_live=case["timeline_months_to_go_live"],
+        savings_pct_per_unit=case["savings_pct_per_unit"],
+        ramp_schedule={int(m): p for m, p in case["ramp_schedule"].items()},
+        discount_rate_annual=case.get("discount_rate_annual", 0.08),
+    )
 
 
 def make_inputs(**overrides) -> BusinessCaseInputs:
@@ -156,33 +201,33 @@ def test_npv_of_zero_cost_zero_savings_is_zero():
 # Sensitivity scenarios: ordering must hold.
 # ---------------------------------------------------------------------------
 
-def test_sensitivity_scenarios_are_ordered_conservative_lt_expected_lt_aggressive():
+def test_sensitivity_scenarios_are_ordered_conservative_lt_expected_lt_upside():
     inputs = make_inputs()
     result = build_business_case(inputs)
     by_name = {s.name: s for s in result.scenarios}
 
     assert by_name["conservative"].roi_3yr < by_name["expected"].roi_3yr
-    assert by_name["expected"].roi_3yr < by_name["aggressive"].roi_3yr
+    assert by_name["expected"].roi_3yr < by_name["upside"].roi_3yr
 
     # Conservative should also pay back no sooner than expected, and
-    # aggressive no later than expected (faster ramp + higher savings).
+    # upside no later than expected (faster ramp + higher savings).
     if by_name["conservative"].payback_month is not None and by_name["expected"].payback_month is not None:
         assert by_name["conservative"].payback_month >= by_name["expected"].payback_month
-    if by_name["aggressive"].payback_month is not None and by_name["expected"].payback_month is not None:
-        assert by_name["aggressive"].payback_month <= by_name["expected"].payback_month
+    if by_name["upside"].payback_month is not None and by_name["expected"].payback_month is not None:
+        assert by_name["upside"].payback_month <= by_name["expected"].payback_month
 
 
 def test_scenarios_share_one_implementation_only_parameters_differ():
     inputs = make_inputs()
     conservative = compute_scenario(inputs, "conservative", 0.70, 0.70)
     expected = compute_scenario(inputs, "expected", 1.00, 1.00)
-    aggressive = compute_scenario(inputs, "aggressive", 1.20, 1.30)
+    upside = compute_scenario(inputs, "upside", 1.20, 1.30)
 
     # Same function, different parameters -> different totals.
-    assert conservative.total_savings_3yr < expected.total_savings_3yr < aggressive.total_savings_3yr
+    assert conservative.total_savings_3yr < expected.total_savings_3yr < upside.total_savings_3yr
     # All three scenarios share identical cost totals (costs don't scale with savings multiplier).
     assert conservative.total_costs_3yr == pytest.approx(expected.total_costs_3yr)
-    assert expected.total_costs_3yr == pytest.approx(aggressive.total_costs_3yr)
+    assert expected.total_costs_3yr == pytest.approx(upside.total_costs_3yr)
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +286,173 @@ def test_assumptions_register_captures_every_input():
 def test_build_business_case_returns_three_scenarios_and_assumptions():
     inputs = make_inputs()
     result = build_business_case(inputs)
-    assert {s.name for s in result.scenarios} == {"conservative", "expected", "aggressive"}
+    assert {s.name for s in result.scenarios} == {"conservative", "expected", "upside"}
     assert len(result.assumptions) >= 10
     assert result.expected().name == "expected"
+
+
+# ---------------------------------------------------------------------------
+# Scenario definitions: exactly 3 named scenarios, "upside" not "aggressive".
+# ---------------------------------------------------------------------------
+
+def test_scenario_definitions_are_exactly_three_named_conservative_expected_upside():
+    names = [name for name, _mult, _ramp in SCENARIO_DEFINITIONS]
+    assert len(SCENARIO_DEFINITIONS) == 3
+    assert names == ["conservative", "expected", "upside"]
+    # Guard against regressing the deck-metric rename back to "aggressive".
+    assert "aggressive" not in names
+
+
+def test_assumptions_register_sensitivity_row_uses_upside_label_not_aggressive():
+    inputs = make_inputs()
+    assumptions = build_assumptions_register(inputs)
+    sensitivity_row = next(a for a in assumptions if a.label == "Sensitivity scenarios")
+    assert "Upside" in sensitivity_row.value
+    assert "aggressive" not in sensitivity_row.value.lower()
+
+
+def test_compute_scenario_month_zero_is_always_negative_implementation_cost_for_every_scenario():
+    inputs = make_inputs(one_time_implementation_cost=40000.0)
+    for name, multiplier, ramp_speed in SCENARIO_DEFINITIONS:
+        scenario = compute_scenario(inputs, name, multiplier, ramp_speed)
+        month_0 = scenario.monthly_results[0]
+        # Month 0 is implementation cost only, independent of the savings
+        # multiplier or ramp speed that distinguishes the three scenarios.
+        assert month_0.net_cash_flow == pytest.approx(-40000.0)
+        assert month_0.adoption_pct == 0.0
+
+
+# ---------------------------------------------------------------------------
+# Payback edge cases
+# ---------------------------------------------------------------------------
+
+def test_payback_month_is_none_when_savings_never_recover_implementation_cost():
+    inputs = make_inputs(
+        timeline_months_to_go_live=0,
+        ramp_schedule={1: 1.0},
+        baseline_hours_per_unit=1.0,
+        monthly_volume=1.0,
+        savings_pct_per_unit=0.10,
+        labor_cost_per_hour=10.0,
+        ongoing_monthly_tech_cost=5000.0,
+        one_time_implementation_cost=1_000_000.0,
+        horizon_months=12,
+    )
+    scenario = compute_scenario(inputs, "expected", 1.0, 1.0)
+    assert scenario.payback_month is None
+    assert scenario.monthly_results[-1].cumulative_cash_flow < 0
+
+
+def test_roi_3yr_is_zero_not_a_division_error_when_total_costs_are_zero():
+    inputs = make_inputs(
+        one_time_implementation_cost=0.0,
+        ongoing_monthly_tech_cost=0.0,
+        monthly_volume=0.0,
+    )
+    scenario = compute_scenario(inputs, "expected", 1.0, 1.0)
+    assert scenario.total_costs_3yr == pytest.approx(0.0)
+    assert scenario.roi_3yr == 0.0
+
+
+def test_horizon_of_zero_months_produces_only_the_implementation_month():
+    inputs = make_inputs(horizon_months=0, one_time_implementation_cost=20000.0)
+    scenario = compute_scenario(inputs, "expected", 1.0, 1.0)
+    assert len(scenario.monthly_results) == 1
+    assert scenario.npv == pytest.approx(-20000.0)
+    assert scenario.payback_month is None  # never turns non-negative
+
+
+# ---------------------------------------------------------------------------
+# Adoption ramp interpolation edge cases
+# ---------------------------------------------------------------------------
+
+def test_adoption_for_month_exact_boundary_points_return_defined_values_not_interpolated():
+    ramp = {1: 0.20, 3: 0.50, 6: 0.80, 12: 0.95}
+    # Landing exactly on a defined ramp point should return that exact value.
+    assert adoption_for_month(1, ramp) == pytest.approx(0.20)
+    assert adoption_for_month(3, ramp) == pytest.approx(0.50)
+    assert adoption_for_month(6, ramp) == pytest.approx(0.80)
+    assert adoption_for_month(12, ramp) == pytest.approx(0.95)
+
+
+def test_adoption_for_month_interpolates_between_later_ramp_points():
+    ramp = {1: 0.20, 3: 0.50, 6: 0.80, 12: 0.95}
+    # Halfway between month 6 (80%) and month 12 (95%) is month 9 -> 87.5%.
+    assert adoption_for_month(9, ramp) == pytest.approx(0.875)
+
+
+def test_adoption_for_month_with_single_ramp_point_holds_flat_before_and_after():
+    ramp = {6: 0.60}
+    # Before the single point (but after go-live), interpolates from the
+    # implicit (0, 0.0) anchor up to (6, 0.60).
+    assert adoption_for_month(3, ramp) == pytest.approx(0.30)
+    # At and beyond the single point, holds flat.
+    assert adoption_for_month(6, ramp) == pytest.approx(0.60)
+    assert adoption_for_month(100, ramp) == pytest.approx(0.60)
+
+
+def test_adoption_for_month_zero_ramp_speed_never_advances_past_implicit_zero_anchor():
+    ramp = {1: 0.20, 3: 0.50, 6: 0.80, 12: 0.95}
+    # A degenerate ramp_speed of 0 means effective time is always 0
+    # (months_since_golive * 0), which is exactly the implicit (0, 0.0)
+    # anchor point the engine prepends -- so adoption never leaves 0%,
+    # no matter how far past go-live the real calendar month is.
+    assert adoption_for_month(24, ramp, ramp_speed=0.0) == pytest.approx(0.0)
+    assert adoption_for_month(1, ramp, ramp_speed=0.0) == pytest.approx(0.0)
+
+
+def test_adoption_for_month_explicit_zero_anchor_is_not_duplicated():
+    # Ramp schedules that already define month 0 explicitly should not get
+    # a second (0, 0.0) anchor prepended ahead of it.
+    ramp = {0: 0.05, 4: 0.40}
+    assert adoption_for_month(2, ramp) == pytest.approx(0.225)  # halfway 0.05 -> 0.40
+
+
+# ---------------------------------------------------------------------------
+# Seeded data: exactly 24 use cases across at least 6 business functions,
+# each one a valid, schema-complete input to the engine.
+# ---------------------------------------------------------------------------
+
+def test_sample_use_cases_file_has_exactly_24_entries():
+    cases = load_sample_use_cases()
+    assert len(cases) == 24
+
+
+def test_sample_use_cases_span_at_least_six_business_functions():
+    cases = load_sample_use_cases()
+    functions = {c["business_function"] for c in cases}
+    assert len(functions) >= 6
+
+
+def test_sample_use_cases_have_unique_names():
+    cases = load_sample_use_cases()
+    names = [c["use_case_name"] for c in cases]
+    assert len(names) == len(set(names))
+
+
+def test_sample_use_cases_all_have_required_schema_fields():
+    cases = load_sample_use_cases()
+    for case in cases:
+        missing = REQUIRED_USE_CASE_FIELDS - set(case.keys())
+        assert not missing, f"{case.get('use_case_name', '?')} missing fields: {missing}"
+        assert isinstance(case["roles_affected"], list) and case["roles_affected"]
+        assert 0.0 <= case["savings_pct_per_unit"] <= 1.0
+        assert case["baseline_hours_per_unit"] > 0
+        assert case["monthly_volume"] >= 0
+        assert case["labor_cost_per_hour"] >= 0
+        assert case["one_time_implementation_cost"] >= 0
+        assert case["ongoing_monthly_tech_cost"] >= 0
+        assert case["timeline_months_to_go_live"] >= 0
+        assert all(0.0 <= p <= 1.0 for p in case["ramp_schedule"].values())
+
+
+def test_sample_use_cases_each_build_a_valid_three_scenario_business_case():
+    cases = load_sample_use_cases()
+    for case in cases:
+        inputs = use_case_to_inputs(case)
+        result = build_business_case(inputs)
+        assert {s.name for s in result.scenarios} == {"conservative", "expected", "upside"}
+        by_name = {s.name: s for s in result.scenarios}
+        # Conservative should never out-earn expected, expected never out-earn upside.
+        assert by_name["conservative"].total_savings_3yr <= by_name["expected"].total_savings_3yr
+        assert by_name["expected"].total_savings_3yr <= by_name["upside"].total_savings_3yr

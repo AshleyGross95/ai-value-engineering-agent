@@ -1,22 +1,81 @@
 [
   {
     "use_case_name": "AI-assisted proposal drafting",
+    "business_function": "Sales",
     "description": "Draft first-pass responses to RFP/proposal sections from a knowledge base, for proposal writers and sales engineers to review and finalize.",
-    "roles_affected": ["Proposal writers", "Sales engineers"],
+    "roles_affected": [
+      "Proposal writers",
+      "Sales engineers"
+    ],
     "baseline_hours_per_unit": 6.0,
     "monthly_volume": 40,
     "labor_cost_per_hour": 65.0,
     "one_time_implementation_cost": 45000.0,
     "ongoing_monthly_tech_cost": 1800.0,
     "timeline_months_to_go_live": 2,
-    "savings_pct_per_unit": 0.40,
-    "ramp_schedule": {"1": 0.20, "3": 0.50, "6": 0.80, "12": 0.95},
+    "savings_pct_per_unit": 0.4,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Sales call note summarization",
+    "business_function": "Sales",
+    "description": "Automatically summarize discovery and demo call recordings into structured CRM notes and next-step action items for account executives.",
+    "roles_affected": [
+      "Account executives",
+      "Sales operations"
+    ],
+    "baseline_hours_per_unit": 0.5,
+    "monthly_volume": 1200,
+    "labor_cost_per_hour": 55.0,
+    "one_time_implementation_cost": 30000.0,
+    "ongoing_monthly_tech_cost": 2200.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.6,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Inbound lead qualification scoring",
+    "business_function": "Sales",
+    "description": "Score and prioritize inbound leads using firmographic and engagement signals so SDRs spend outreach time on the highest-fit accounts first.",
+    "roles_affected": [
+      "Sales development reps",
+      "Sales operations"
+    ],
+    "baseline_hours_per_unit": 0.3,
+    "monthly_volume": 3000,
+    "labor_cost_per_hour": 38.0,
+    "one_time_implementation_cost": 25000.0,
+    "ongoing_monthly_tech_cost": 1600.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.35,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
     "discount_rate_annual": 0.08
   },
   {
     "use_case_name": "Customer support ticket triage",
+    "business_function": "Customer Support",
     "description": "Automatically classify, prioritize, and route inbound support tickets before a human agent picks them up, cutting manual triage time.",
-    "roles_affected": ["Support agents", "Support team leads"],
+    "roles_affected": [
+      "Support agents",
+      "Support team leads"
+    ],
     "baseline_hours_per_unit": 0.25,
     "monthly_volume": 5000,
     "labor_cost_per_hour": 32.0,
@@ -24,13 +83,67 @@
     "ongoing_monthly_tech_cost": 3200.0,
     "timeline_months_to_go_live": 3,
     "savings_pct_per_unit": 0.55,
-    "ramp_schedule": {"1": 0.25, "3": 0.60, "6": 0.85, "12": 0.97},
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "AI-drafted support ticket responses",
+    "business_function": "Customer Support",
+    "description": "Generate a first-draft reply to common support tickets from the knowledge base for an agent to review, edit, and send.",
+    "roles_affected": [
+      "Support agents"
+    ],
+    "baseline_hours_per_unit": 0.4,
+    "monthly_volume": 4000,
+    "labor_cost_per_hour": 32.0,
+    "one_time_implementation_cost": 50000.0,
+    "ongoing_monthly_tech_cost": 2800.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.45,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Post-call support summary generation",
+    "business_function": "Customer Support",
+    "description": "Auto-generate a structured case summary and resolution notes from support call transcripts, eliminating manual after-call wrap-up.",
+    "roles_affected": [
+      "Support agents",
+      "QA reviewers"
+    ],
+    "baseline_hours_per_unit": 0.2,
+    "monthly_volume": 6000,
+    "labor_cost_per_hour": 32.0,
+    "one_time_implementation_cost": 35000.0,
+    "ongoing_monthly_tech_cost": 2400.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.5,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
     "discount_rate_annual": 0.08
   },
   {
     "use_case_name": "Procurement exception review",
+    "business_function": "Procurement",
     "description": "Flag and pre-summarize purchase order exceptions (price variance, missing approvals, duplicate vendors) for procurement analysts to resolve.",
-    "roles_affected": ["Procurement analysts", "Category managers"],
+    "roles_affected": [
+      "Procurement analysts",
+      "Category managers"
+    ],
     "baseline_hours_per_unit": 1.5,
     "monthly_volume": 300,
     "labor_cost_per_hour": 48.0,
@@ -38,7 +151,400 @@
     "ongoing_monthly_tech_cost": 1500.0,
     "timeline_months_to_go_live": 2,
     "savings_pct_per_unit": 0.45,
-    "ramp_schedule": {"1": 0.20, "3": 0.50, "6": 0.80, "12": 0.95},
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Vendor contract clause extraction",
+    "business_function": "Procurement",
+    "description": "Extract key clauses (termination, pricing escalators, liability caps) from vendor contracts and flag non-standard terms for review.",
+    "roles_affected": [
+      "Procurement analysts",
+      "Contract managers"
+    ],
+    "baseline_hours_per_unit": 2.0,
+    "monthly_volume": 150,
+    "labor_cost_per_hour": 52.0,
+    "one_time_implementation_cost": 40000.0,
+    "ongoing_monthly_tech_cost": 1700.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.5,
+    "ramp_schedule": {
+      "1": 0.15,
+      "3": 0.4,
+      "6": 0.7,
+      "12": 0.9
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Purchase requisition auto-categorization",
+    "business_function": "Procurement",
+    "description": "Automatically categorize incoming purchase requisitions into the correct spend category and cost center, reducing manual coding effort.",
+    "roles_affected": [
+      "Procurement coordinators"
+    ],
+    "baseline_hours_per_unit": 0.15,
+    "monthly_volume": 2500,
+    "labor_cost_per_hour": 40.0,
+    "one_time_implementation_cost": 22000.0,
+    "ongoing_monthly_tech_cost": 1100.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Resume screening assistant",
+    "business_function": "HR",
+    "description": "Pre-screen inbound resumes against role requirements and produce a ranked shortlist with rationale for recruiters to review.",
+    "roles_affected": [
+      "Recruiters",
+      "Talent acquisition coordinators"
+    ],
+    "baseline_hours_per_unit": 0.3,
+    "monthly_volume": 2000,
+    "labor_cost_per_hour": 42.0,
+    "one_time_implementation_cost": 32000.0,
+    "ongoing_monthly_tech_cost": 1600.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.5,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "New-hire onboarding document generation",
+    "business_function": "HR",
+    "description": "Auto-generate role-specific onboarding packets (equipment requests, access forms, welcome guides) from a new-hire's role and location.",
+    "roles_affected": [
+      "HR coordinators",
+      "IT provisioning"
+    ],
+    "baseline_hours_per_unit": 1.0,
+    "monthly_volume": 180,
+    "labor_cost_per_hour": 38.0,
+    "one_time_implementation_cost": 20000.0,
+    "ongoing_monthly_tech_cost": 900.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.6,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Employee policy Q&A assistant",
+    "business_function": "HR",
+    "description": "Answer common employee policy questions (PTO, benefits, expense rules) from the HR knowledge base, deflecting routine HR helpdesk tickets.",
+    "roles_affected": [
+      "HR helpdesk agents"
+    ],
+    "baseline_hours_per_unit": 0.2,
+    "monthly_volume": 3500,
+    "labor_cost_per_hour": 36.0,
+    "one_time_implementation_cost": 28000.0,
+    "ongoing_monthly_tech_cost": 1400.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Invoice data extraction & GL coding",
+    "business_function": "Finance",
+    "description": "Extract line-item data from vendor invoices and pre-assign general ledger codes for accounts payable staff to verify and post.",
+    "roles_affected": [
+      "AP specialists",
+      "Accounting staff"
+    ],
+    "baseline_hours_per_unit": 0.35,
+    "monthly_volume": 3200,
+    "labor_cost_per_hour": 44.0,
+    "one_time_implementation_cost": 48000.0,
+    "ongoing_monthly_tech_cost": 2100.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {
+      "1": 0.15,
+      "3": 0.4,
+      "6": 0.7,
+      "12": 0.9
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Expense report anomaly detection",
+    "business_function": "Finance",
+    "description": "Flag policy-violating or anomalous expense report line items for accounting review before reimbursement approval.",
+    "roles_affected": [
+      "Accounting staff",
+      "Finance managers"
+    ],
+    "baseline_hours_per_unit": 0.25,
+    "monthly_volume": 2800,
+    "labor_cost_per_hour": 46.0,
+    "one_time_implementation_cost": 26000.0,
+    "ongoing_monthly_tech_cost": 1300.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.4,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Monthly close variance commentary drafting",
+    "business_function": "Finance",
+    "description": "Draft first-pass variance commentary for monthly close packages by comparing actuals to budget/forecast, for FP&A to review and finalize.",
+    "roles_affected": [
+      "FP&A analysts",
+      "Controllership"
+    ],
+    "baseline_hours_per_unit": 3.0,
+    "monthly_volume": 120,
+    "labor_cost_per_hour": 58.0,
+    "one_time_implementation_cost": 38000.0,
+    "ongoing_monthly_tech_cost": 1900.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.45,
+    "ramp_schedule": {
+      "1": 0.15,
+      "3": 0.4,
+      "6": 0.7,
+      "12": 0.9
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Marketing campaign brief drafting",
+    "business_function": "Marketing",
+    "description": "Draft first-pass campaign briefs (audience, messaging pillars, channel plan) from a product marketing intake form for review by campaign managers.",
+    "roles_affected": [
+      "Campaign managers",
+      "Content strategists"
+    ],
+    "baseline_hours_per_unit": 4.0,
+    "monthly_volume": 60,
+    "labor_cost_per_hour": 52.0,
+    "one_time_implementation_cost": 24000.0,
+    "ongoing_monthly_tech_cost": 1200.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.4,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Social media content repurposing",
+    "business_function": "Marketing",
+    "description": "Repurpose long-form content (webinars, blog posts) into short-form social copy variants across channels for a social team to schedule.",
+    "roles_affected": [
+      "Social media managers"
+    ],
+    "baseline_hours_per_unit": 1.5,
+    "monthly_volume": 400,
+    "labor_cost_per_hour": 40.0,
+    "one_time_implementation_cost": 18000.0,
+    "ongoing_monthly_tech_cost": 1000.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.5,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "SEO metadata generation at scale",
+    "business_function": "Marketing",
+    "description": "Generate first-draft page titles, meta descriptions, and alt text across the content catalog for SEO specialists to approve and publish.",
+    "roles_affected": [
+      "SEO specialists",
+      "Web content editors"
+    ],
+    "baseline_hours_per_unit": 0.4,
+    "monthly_volume": 1500,
+    "labor_cost_per_hour": 42.0,
+    "one_time_implementation_cost": 16000.0,
+    "ongoing_monthly_tech_cost": 900.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Contract redlining first-pass assistant",
+    "business_function": "Legal",
+    "description": "Produce a first-pass redline of incoming vendor contracts against standard playbook positions for in-house counsel to finalize.",
+    "roles_affected": [
+      "In-house counsel",
+      "Contract managers"
+    ],
+    "baseline_hours_per_unit": 2.5,
+    "monthly_volume": 90,
+    "labor_cost_per_hour": 95.0,
+    "one_time_implementation_cost": 55000.0,
+    "ongoing_monthly_tech_cost": 2600.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.35,
+    "ramp_schedule": {
+      "1": 0.15,
+      "3": 0.4,
+      "6": 0.7,
+      "12": 0.9
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "NDA intake triage",
+    "business_function": "Legal",
+    "description": "Auto-classify inbound NDA requests as standard or non-standard and pre-fill the standard template, reducing paralegal turnaround time.",
+    "roles_affected": [
+      "Paralegals",
+      "Legal operations"
+    ],
+    "baseline_hours_per_unit": 0.5,
+    "monthly_volume": 250,
+    "labor_cost_per_hour": 48.0,
+    "one_time_implementation_cost": 15000.0,
+    "ongoing_monthly_tech_cost": 800.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.6,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Legal research memo drafting",
+    "business_function": "Legal",
+    "description": "Draft a first-pass research memo summarizing relevant case law and internal precedent for an attorney to verify and refine.",
+    "roles_affected": [
+      "Associate attorneys",
+      "Legal researchers"
+    ],
+    "baseline_hours_per_unit": 5.0,
+    "monthly_volume": 45,
+    "labor_cost_per_hour": 85.0,
+    "one_time_implementation_cost": 42000.0,
+    "ongoing_monthly_tech_cost": 2000.0,
+    "timeline_months_to_go_live": 3,
+    "savings_pct_per_unit": 0.3,
+    "ramp_schedule": {
+      "1": 0.15,
+      "3": 0.4,
+      "6": 0.7,
+      "12": 0.9
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "IT helpdesk ticket auto-triage",
+    "business_function": "IT Ops",
+    "description": "Classify and route inbound IT helpdesk tickets to the correct queue and priority, reducing manual dispatcher effort.",
+    "roles_affected": [
+      "IT helpdesk agents",
+      "IT dispatchers"
+    ],
+    "baseline_hours_per_unit": 0.2,
+    "monthly_volume": 4500,
+    "labor_cost_per_hour": 40.0,
+    "one_time_implementation_cost": 30000.0,
+    "ongoing_monthly_tech_cost": 1700.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.5,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Incident postmortem draft generation",
+    "business_function": "IT Ops",
+    "description": "Auto-generate a first-draft incident postmortem (timeline, impact, contributing factors) from monitoring and chat logs for the on-call team to refine.",
+    "roles_affected": [
+      "Site reliability engineers",
+      "IT operations managers"
+    ],
+    "baseline_hours_per_unit": 3.5,
+    "monthly_volume": 30,
+    "labor_cost_per_hour": 70.0,
+    "one_time_implementation_cost": 27000.0,
+    "ongoing_monthly_tech_cost": 1300.0,
+    "timeline_months_to_go_live": 2,
+    "savings_pct_per_unit": 0.45,
+    "ramp_schedule": {
+      "1": 0.2,
+      "3": 0.5,
+      "6": 0.8,
+      "12": 0.95
+    },
+    "discount_rate_annual": 0.08
+  },
+  {
+    "use_case_name": "Access request approval pre-screening",
+    "business_function": "IT Ops",
+    "description": "Pre-screen system access requests against role-based policy before routing to a human approver, cutting manual policy-lookup time.",
+    "roles_affected": [
+      "IT security analysts",
+      "Access management team"
+    ],
+    "baseline_hours_per_unit": 0.3,
+    "monthly_volume": 1800,
+    "labor_cost_per_hour": 45.0,
+    "one_time_implementation_cost": 21000.0,
+    "ongoing_monthly_tech_cost": 1100.0,
+    "timeline_months_to_go_live": 1,
+    "savings_pct_per_unit": 0.55,
+    "ramp_schedule": {
+      "1": 0.25,
+      "3": 0.6,
+      "6": 0.85,
+      "12": 0.97
+    },
     "discount_rate_annual": 0.08
   }
 ]

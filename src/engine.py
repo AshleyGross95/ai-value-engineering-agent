@@ -20,7 +20,7 @@ Core formulas (see README / docs/architecture.md for narrative context):
   NPV                   = sum of net cash flow discounted at a monthly rate
                            derived from the annual discount rate
 
-Sensitivity scenarios (conservative / expected / aggressive) are all
+Sensitivity scenarios (conservative / expected / upside) are all
 produced by ONE function, `compute_scenario`, parameterized by a savings
 multiplier and a ramp-speed multiplier — there are not three copies of
 this logic.
@@ -41,11 +41,11 @@ from src.models import (
 # Scenario definitions: (name, savings_multiplier, ramp_speed_multiplier)
 # - conservative: 70% of expected savings, ramp takes longer to reach target
 # - expected:     numbers exactly as entered by the user
-# - aggressive:   120% of expected savings, ramp reaches target faster
+# - upside:      120% of expected savings, ramp reaches target faster
 SCENARIO_DEFINITIONS: Tuple[Tuple[str, float, float], ...] = (
     ("conservative", 0.70, 0.70),
     ("expected", 1.00, 1.00),
-    ("aggressive", 1.20, 1.30),
+    ("upside", 1.20, 1.30),
 )
 
 
@@ -103,7 +103,7 @@ def compute_scenario(
 ) -> ScenarioSummary:
     """Run the full month-by-month projection for one scenario.
 
-    This single function backs conservative / expected / aggressive alike —
+    This single function backs conservative / expected / upside alike —
     only `savings_multiplier` and `ramp_speed` differ between them.
     """
     horizon = inputs.horizon_months
@@ -187,7 +187,7 @@ def compute_scenario(
 
 
 def compute_all_scenarios(inputs: BusinessCaseInputs) -> List[ScenarioSummary]:
-    """Run conservative / expected / aggressive scenarios through the same
+    """Run conservative / expected / upside scenarios through the same
     `compute_scenario` function, parameterized differently."""
     return [
         compute_scenario(inputs, name, multiplier, ramp_speed)
@@ -214,7 +214,7 @@ def build_assumptions_register(inputs: BusinessCaseInputs) -> List[Assumption]:
         Assumption("Adoption ramp (post go-live)", ramp_str, "operational"),
         Assumption("Projection horizon (months)", f"{inputs.horizon_months:g}", "financial"),
         Assumption("Annual discount rate (for NPV)", f"{inputs.discount_rate_annual:.1%}", "financial"),
-        Assumption("Sensitivity scenarios", "Conservative 70% savings/slower ramp, Expected as-entered, Aggressive 120% savings/faster ramp", "methodology"),
+        Assumption("Sensitivity scenarios", "Conservative 70% savings/slower ramp, Expected as-entered, Upside 120% savings/faster ramp", "methodology"),
     ]
 
 

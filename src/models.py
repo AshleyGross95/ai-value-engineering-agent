@@ -66,7 +66,7 @@ class MonthlyResult:
 
 @dataclass
 class ScenarioSummary:
-    """Headline metrics for one scenario (conservative/expected/aggressive)."""
+    """Headline metrics for one scenario (conservative/expected/upside)."""
 
     name: str
     multiplier: float                  # savings multiplier applied vs. expected

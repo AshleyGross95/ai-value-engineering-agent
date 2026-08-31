@@ -16,7 +16,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from src.engine import build_business_case
+from src.engine import SCENARIO_DEFINITIONS, build_business_case
 from src.llm import generate_executive_summary
 from src.models import DEFAULT_RAMP_MONTHS, DEFAULT_RAMP_PCTS, BusinessCaseInputs
 
@@ -24,6 +24,12 @@ APP_DIR = Path(__file__).resolve().parent
 SAMPLE_USE_CASES_PATH = APP_DIR / "data" / "synthetic" / "sample_use_cases.json"
 
 DEFAULT_RAMP_PCT_MAP = dict(zip(DEFAULT_RAMP_MONTHS, DEFAULT_RAMP_PCTS))
+
+# Hardcoded because a pytest count can't be computed at import time inside the
+# running app. This MUST be updated by hand whenever tests/test_engine.py
+# gains or loses tests — it was last verified by running `pytest -v` and
+# counting the passed tests in the output.
+TEST_COUNT = 27  # keep in sync with tests/test_engine.py; verified via pytest
 
 FIELD_DEFAULTS = {
     "use_case_name": "",
@@ -50,6 +56,16 @@ def load_sample_use_cases() -> list[dict]:
         return json.load(f)
 
 
+def preset_label(preset: dict) -> str:
+    """Dropdown label combining business function/industry with the use
+    case name, e.g. 'Sales · AI-assisted proposal drafting'."""
+    return f"{preset.get('business_function', 'General')} · {preset['use_case_name']}"
+
+
+def load_presets_by_label() -> dict[str, dict]:
+    return {preset_label(p): p for p in load_sample_use_cases()}
+
+
 def apply_preset(preset: dict) -> None:
     """Push a preset's values into session_state so the form widgets pick
     them up on the next render (called from the preset selectbox callback)."""
@@ -74,15 +90,32 @@ def apply_preset(preset: dict) -> None:
 def on_preset_change() -> None:
     choice = st.session_state.get("preset_choice")
     if choice and choice != "Manual entry":
-        presets = {p["use_case_name"]: p for p in load_sample_use_cases()}
-        if choice in presets:
-            apply_preset(presets[choice])
+        presets_by_label = load_presets_by_label()
+        if choice in presets_by_label:
+            apply_preset(presets_by_label[choice])
 
 
 def ensure_defaults() -> None:
     for key, value in FIELD_DEFAULTS.items():
         if key not in st.session_state:
             st.session_state[key] = value
+
+
+def reset_demo_data() -> None:
+    """Restore canonical seeded state: if a sample preset is currently
+    selected, snap its fields back to that preset's original values
+    (discarding any manual edits made after loading it); otherwise reset
+    the form to its blank starting defaults. Also clears any previously
+    calculated result so the screen matches the restored inputs."""
+    choice = st.session_state.get("preset_choice", "Manual entry")
+    presets_by_label = load_presets_by_label()
+    if choice and choice != "Manual entry" and choice in presets_by_label:
+        apply_preset(presets_by_label[choice])
+    else:
+        st.session_state["preset_choice"] = "Manual entry"
+        for key, value in FIELD_DEFAULTS.items():
+            st.session_state[key] = value
+    st.session_state.pop("result", None)
 
 
 def validate_inputs() -> list[str]:
@@ -135,7 +168,7 @@ def build_inputs_from_form() -> BusinessCaseInputs:
 
 def render_chart(result) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    colors = {"conservative": "#c0392b", "expected": "#2c3e50", "aggressive": "#27ae60"}
+    colors = {"conservative": "#c0392b", "expected": "#2c3e50", "upside": "#27ae60"}
     for scenario in result.scenarios:
         months = [r.month for r in scenario.monthly_results]
         cumulative = [r.cumulative_cash_flow for r in scenario.monthly_results]
@@ -171,6 +204,7 @@ def main() -> None:
     mock_mode = os.environ.get("MOCK_MODE", "true").strip().lower() not in ("false", "0", "no")
 
     st.title("AI Value Engineering Agent")
+    st.markdown("**Public portfolio prototype · Synthetic data**")
     st.write(
         "An executive-facing ROI / TCO business-case calculator for a proposed AI use case. "
         "This is a transparent calculation engine, not a chatbot — every figure below is "
@@ -183,13 +217,21 @@ def main() -> None:
     )
 
     presets = load_sample_use_cases()
-    preset_names = ["Manual entry"] + [p["use_case_name"] for p in presets]
-    st.selectbox(
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Seeded use cases", len(presets))  # literal len() of data/synthetic/sample_use_cases.json
+    m2.metric("Value scenarios", len(SCENARIO_DEFINITIONS))  # literal len() of src/engine.py SCENARIO_DEFINITIONS
+    m3.metric("Automated tests", TEST_COUNT)  # hardcoded, verified via pytest — see TEST_COUNT comment above
+
+    preset_names = ["Manual entry"] + [preset_label(p) for p in presets]
+    sel_col, reset_col = st.columns([5, 1])
+    sel_col.selectbox(
         "Load a sample use case (or fill in the form manually)",
         preset_names,
         key="preset_choice",
         on_change=on_preset_change,
     )
+    reset_col.write("")  # vertical spacer to align the button with the selectbox
+    reset_col.button("Reset demo data", on_click=reset_demo_data, help="Restore the selected preset's original values (or blank defaults in manual entry), discarding any edits.")
 
     with st.form("business_case_form"):
         st.subheader("Use case")
@@ -235,7 +277,7 @@ def main() -> None:
     if result is not None:
         expected = result.expected()
         conservative = next(s for s in result.scenarios if s.name == "conservative")
-        aggressive = next(s for s in result.scenarios if s.name == "aggressive")
+        upside = next(s for s in result.scenarios if s.name == "upside")
 
         st.header("Business case results")
         render_metrics(expected)
@@ -243,7 +285,8 @@ def main() -> None:
         render_assumptions_table(result.assumptions)
 
         st.subheader("Executive summary")
-        summary = generate_executive_summary(result.inputs, expected, conservative, aggressive)
+        st.markdown("**Draft for human review** — not a finalized or approved business case.")
+        summary = generate_executive_summary(result.inputs, expected, conservative, upside)
         st.write(summary)
 
     st.divider()
